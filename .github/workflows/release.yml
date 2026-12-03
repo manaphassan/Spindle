@@ -1,13 +1,15 @@
 name: Release
-# Manually triggered CD (Actions → Release → Run workflow, or `gh workflow run release.yml -f tag=v1.7.2-STUDIO`):
+# Triggered by pushing a release tag, or manually (Actions → Release → Run workflow,
+# or `gh workflow run release.yml -f tag=v1.7.2-STUDIO`):
 #   tag v1.7.2-STUDIO  -> Spindle Standard (APK + AAB)
 #   tag v1.1.1-LITE    -> Spindle Lite (APK)
-# The tag must match the module's versionName; the workflow creates it on the checked-out commit.
+# The tag must match the module's versionName. On manual runs the workflow creates the tag
+# on the checked-out commit.
 # Requires repository secrets: SIGNING_KEYSTORE_BASE64, SIGNING_STORE_PASSWORD,
 # SIGNING_KEY_ALIAS, SIGNING_KEY_PASSWORD. Never falls back to the debug key.
-# Not triggered by tag pushes: releases are currently published from a maintainer machine
-# (see CONTRIBUTING.md §6), and a tag-push trigger only failed on the missing secrets.
 on:
+  push:
+    tags: ['v*-STUDIO', 'v*-LITE']
   workflow_dispatch:
     inputs:
       tag:
@@ -19,7 +21,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: release-${{ inputs.tag }}
+  group: release-${{ inputs.tag || github.ref_name }}
   cancel-in-progress: false
 
 jobs:
@@ -27,7 +29,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     env:
-      TAG: ${{ inputs.tag }}
+      TAG: ${{ inputs.tag || github.ref_name }}
     steps:
       - uses: actions/checkout@v4
 

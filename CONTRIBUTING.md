@@ -99,7 +99,7 @@ Before opening a pull request or merging changes:
   - `build-test`: unit tests for `app-main`, `app-lite` and `core`, `app-main` lint (existing findings frozen in `app-main/lint-baseline.xml`, only new errors fail), debug compile of both apps, and a check that no key material is tracked.
   - `startup-smoke`: `:app-main:connectedDebugAndroidTest` on an API 34 emulator (`app-main/src/androidTest/.../StartupSmokeTest.kt`). It boots `SpindleApp.audioEngine` and `MainActivity`, catching startup crashes that unit tests can't see.
 - **Merging:** use a merge commit or rebase, not squash, so per-area commits stay readable.
-- **Release** (`.github/workflows/release.yml`) is **manually triggered** (Actions → Release → Run workflow, or `gh workflow run release.yml -f tag=v1.7.2-STUDIO`). Pushing a tag does not start it. The tag must match the module's `versionName`:
+- **Release** (`.github/workflows/release.yml`) runs when a `v*-STUDIO` or `v*-LITE` tag is pushed, or manually (Actions → Release → Run workflow, or `gh workflow run release.yml -f tag=v1.7.2-STUDIO`). Each run releases one edition; push both tags to release both. The tag must match the module's `versionName`:
   - `v<version>-STUDIO` publishes Spindle Standard (signed APK + AAB); `v<version>-LITE` publishes Spindle Lite (signed APK).
   - Notes come from `RELEASE_NOTES_<tag>.md` if present, otherwise they are generated.
   - Artifacts, `SHA256SUMS.txt` and the GitHub Release are produced by the workflow. Never commit binaries.
