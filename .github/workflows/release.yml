@@ -64,7 +64,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v5
 
       - name: Test
         run: ./gradlew :${MODULE}:testDebugUnitTest --stacktrace
